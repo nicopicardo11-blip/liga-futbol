@@ -183,7 +183,6 @@ footer {text-align:center;padding:30px;color:var(--muted)}
 <section id="admin" class="page">
   <h1>Administración</h1>
   <p class="subtitle">Acceso reservado a los administradores de la liga.</p>
-
   <div class="card" id="loginPanel">
     <h2>Iniciar sesión</h2>
     <p class="small">Los administradores deben tener una cuenta autorizada.</p>
@@ -522,7 +521,7 @@ async function checkUser(user) {
 
     if (error) console.error(error);
 
-    isAdmin = data?.role === "administrador";
+    isAdmin = data?.role === "admin";
   }
 
   $("loginPanel").classList.toggle("hidden",!!isAdmin);
