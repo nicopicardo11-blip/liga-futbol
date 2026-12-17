@@ -1,687 +1,622 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Football League</title>
+<title>Liga de Fútbol</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg:#090d0b;
-  --panel:#111a15;
-  --panel2:#17221b;
-  --green:#19d477;
-  --green2:#0eaa5e;
-  --white:#f4f7f5;
-  --muted:#91a098;
-  --border:#26352c;
+  --green:#19c463;
+  --dark:#101713;
+  --panel:#1b2820;
+  --muted:#aab8ae;
 }
 * {box-sizing:border-box}
 body {
   margin:0;
-  background:var(--bg);
-  color:var(--white);
-  font-family:Arial,Helvetica,sans-serif;
+  background:var(--dark);
+  color:white;
+  font-family:Arial,sans-serif;
 }
 header {
-  background:#0d1510;
-  border-bottom:1px solid var(--border);
-  padding:20px 6%;
+  background:#080d0a;
+  border-bottom:3px solid var(--green);
+  padding:22px 6%;
   display:flex;
-  align-items:center;
   justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
   gap:15px;
 }
-.logo {display:flex;align-items:center;gap:12px}
-.logo-icon {
+.logo {font-size:25px;font-weight:bold}
+.logo span {color:var(--green)}
+nav {display:flex;gap:10px;flex-wrap:wrap}
+button,.navbtn {
   background:var(--green);
-  color:#07130c;
-  width:43px;height:43px;
-  border-radius:12px;
-  display:grid;place-items:center;
-  font-size:24px;font-weight:bold;
-}
-.logo h1 {font-size:19px;margin:0}
-.logo small {color:var(--green);font-size:10px;letter-spacing:2px}
-.admin {
-  background:var(--green);
-  color:#06140b;
-  border:0;border-radius:7px;
+  color:#07140b;
+  border:0;
   padding:11px 16px;
-  font-weight:bold;cursor:pointer;
-}
-nav {
-  display:flex;gap:8px;
-  padding:15px 6%;
-  overflow-x:auto;
-  border-bottom:1px solid var(--border);
-}
-nav button {
-  background:transparent;
-  border:1px solid var(--border);
-  color:var(--muted);
-  padding:11px 17px;
   border-radius:7px;
-  cursor:pointer;
-  white-space:nowrap;
-}
-nav button.active,nav button:hover {
-  background:var(--green);
-  color:#06140b;
-  border-color:var(--green);
   font-weight:bold;
+  cursor:pointer;
 }
-main {max-width:1250px;margin:auto;padding:30px 6%}
+button:hover {filter:brightness(1.12)}
+.navbtn {
+  background:transparent;
+  color:white;
+}
+.navbtn.active {background:var(--green);color:#07140b}
+main {max-width:1150px;margin:30px auto;padding:0 18px}
+h1 {font-size:30px;margin-bottom:8px}
+h2 {margin-top:0}
+.subtitle {color:var(--muted)}
 .page {display:none}
 .page.active {display:block}
-.eyebrow {
-  color:var(--green);
-  font-size:11px;
-  font-weight:bold;
-  letter-spacing:2px;
-}
-h2 {font-size:29px;margin:8px 0}
-.subtitle {color:var(--muted);margin:0 0 25px}
-.cards {
+.stats {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
   gap:15px;
   margin:25px 0;
 }
-.card,.box {
+.card {
   background:var(--panel);
-  border:1px solid var(--border);
+  border:1px solid #304136;
   border-radius:12px;
   padding:20px;
+  margin-bottom:18px;
 }
-.card small {color:var(--muted)}
-.card strong {
-  display:block;font-size:30px;
-  margin:12px 0 5px;
-}
-.green {color:var(--green)}
-.section-title {
-  display:flex;align-items:center;
-  justify-content:space-between;
-  margin:30px 0 15px;
-  gap:10px;
-}
-.section-title h3 {margin:0;font-size:18px}
-table {
-  width:100%;
-  border-collapse:collapse;
-  min-width:540px;
-}
+.stat-number {font-size:30px;color:var(--green);font-weight:bold}
+table {width:100%;border-collapse:collapse;min-width:520px}
+th,td {padding:13px 10px;text-align:center;border-bottom:1px solid #35443a}
+th {color:var(--green)}
 .table-wrap {overflow-x:auto}
-th {
-  color:var(--muted);
-  text-align:center;
-  font-size:11px;
-  text-transform:uppercase;
-  padding:15px 10px;
-  background:var(--panel2);
-}
-td {
-  padding:15px 10px;
-  text-align:center;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-td:nth-child(2) {text-align:left;font-weight:bold}
-tr:last-child td {border-bottom:0}
-.position {color:var(--green);font-weight:bold}
-.points {color:var(--green);font-weight:bold}
-.match {
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:18px;
-  border-radius:10px;
-  margin-bottom:12px;
-}
-.match-date {
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:14px;
-}
-.match-score {
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  gap:10px;
-  text-align:center;
-  font-weight:bold;
-}
-.match-score strong {font-size:23px}
-.match-score .score {
-  background:var(--panel2);
-  padding:9px 15px;
-  border-radius:7px;
-  color:var(--green);
-}
-.tag {
-  display:inline-block;
-  background:#123322;
-  color:var(--green);
-  padding:5px 9px;
-  border-radius:5px;
-  font-size:10px;
-  margin-top:12px;
-}
 input,select {
   width:100%;
-  background:#0a100c;
-  border:1px solid var(--border);
+  padding:11px;
+  margin:6px 0 14px;
+  border-radius:6px;
+  border:1px solid #536359;
+  background:#101a13;
   color:white;
-  padding:12px;
-  border-radius:7px;
-  margin:7px 0 15px;
 }
-label {font-size:12px;color:var(--muted)}
+label {font-size:14px;color:#d4e0d7}
 .form-grid {
   display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
 }
-.action {
-  background:var(--green);
-  color:#06140b;
-  padding:12px 18px;
-  border:0;border-radius:7px;
-  font-weight:bold;cursor:pointer;
+.match {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  border-bottom:1px solid #35443a;
 }
-.action:hover {background:#62f5a6}
-.secondary {
-  background:var(--panel2);
-  color:white;
-  border:1px solid var(--border);
-  padding:10px 15px;
-  border-radius:7px;
-  cursor:pointer;
-}
-.danger {
-  color:#ff7777;
-  background:#321719;
-  border:1px solid #633033;
-  padding:7px 10px;
-  border-radius:6px;
-  cursor:pointer;
-}
-.player-row {
-  display:flex;justify-content:space-between;
-  padding:15px;
-  border-bottom:1px solid var(--border);
-}
-.player-row:last-child {border:0}
-.empty {color:var(--muted);text-align:center;padding:30px}
-.team-card {
-  background:var(--panel);
-  padding:18px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  margin-bottom:10px;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;
-}
-footer {
-  border-top:1px solid var(--border);
-  text-align:center;
-  padding:25px;
-  color:var(--muted);
-  font-size:11px;
-  margin-top:50px;
-}
+.score {font-size:21px;font-weight:bold;color:var(--green)}
+.small {font-size:13px;color:var(--muted)}
+.danger {background:#d94a4a;color:white}
 .hidden {display:none!important}
-@media(max-width:750px) {
-  header {padding:15px 4%}
-  main {padding:23px 4%}
-  nav {padding:12px 4%}
-  .cards {grid-template-columns:1fr 1fr}
-  h2 {font-size:24px}
-}
-@media(max-width:400px) {
-  .cards {grid-template-columns:1fr 1fr;gap:8px}
-  .card {padding:13px}
-  .card strong {font-size:24px}
-  .form-grid {grid-template-columns:1fr}
+.notice {padding:12px;background:#233b2b;border-radius:8px;margin:12px 0}
+.error {background:#4b2525}
+footer {text-align:center;padding:30px;color:var(--muted)}
+@media(max-width:600px) {
+  header {padding:18px}
+  .logo {font-size:21px}
+  .match {font-size:13px}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">
-    <div class="logo-icon">⚽</div>
-    <div>
-      <h1 id="leagueTitle">FOOTBALL LEAGUE</h1>
-      <small>OFFICIAL COMPETITION</small>
-    </div>
-  </div>
-  <button class="admin" onclick="toggleAdmin()">⚙ Administración</button>
+  <div class="logo">LIGA <span>FÚTBOL</span></div>
+  <nav>
+    <button class="navbtn active" data-page="inicio">Inicio</button>
+    <button class="navbtn" data-page="clasificacion">Clasificación</button>
+    <button class="navbtn" data-page="partidos">Partidos</button>
+    <button class="navbtn" data-page="goleadores">Goleadores</button>
+    <button class="navbtn" data-page="equipos">Equipos</button>
+    <button class="navbtn" data-page="admin">Administración</button>
+  </nav>
 </header>
 
-<nav>
-  <button class="active" onclick="showPage('inicio',this)">Inicio</button>
-  <button onclick="showPage('clasificacion',this)">Clasificación</button>
-  <button onclick="showPage('partidos',this)">Partidos</button>
-  <button onclick="showPage('goleadores',this)">Goleadores</button>
-  <button onclick="showPage('equipos',this)">Equipos</button>
-  <button onclick="showPage('admin',this)">Gestionar liga</button>
-</nav>
-
 <main>
-
 <section id="inicio" class="page active">
-  <div class="eyebrow">TEMPORADA 2026/27</div>
-  <h2>Bienvenidos a la liga</h2>
-  <p class="subtitle">Toda la actualidad de nuestra competición.</p>
-
-  <div class="cards">
-    <div class="card">
-      <small>Equipos</small>
-      <strong id="totalTeams">5</strong>
-      <small>Participantes</small>
-    </div>
-    <div class="card">
-      <small>Partidos jugados</small>
-      <strong id="totalPlayed">0</strong>
-      <small>Encuentros finalizados</small>
-    </div>
-    <div class="card">
-      <small>Goles totales</small>
-      <strong id="totalGoals">0</strong>
-      <small>En la competición</small>
-    </div>
-    <div class="card">
-      <small>Jornadas</small>
-      <strong>30</strong>
-      <small>Temporada completa</small>
-    </div>
+  <h1>Bienvenidos a la liga</h1>
+  <p class="subtitle">Todos los resultados y estadísticas de nuestra competición.</p>
+  <div class="stats">
+    <div class="card"><div class="small">Equipos</div><div class="stat-number" id="statTeams">0</div></div>
+    <div class="card"><div class="small">Partidos</div><div class="stat-number" id="statMatches">0</div></div>
+    <div class="card"><div class="small">Goles</div><div class="stat-number" id="statGoals">0</div></div>
   </div>
-
-  <div class="section-title">
-    <h3>🏆 Clasificación</h3>
-    <button class="secondary" onclick="goPage('clasificacion')">Ver completa →</button>
+  <div class="card">
+    <h2>Últimos resultados</h2>
+    <div id="recentMatches">Cargando...</div>
   </div>
-  <div class="box table-wrap" id="homeTable"></div>
-
-  <div class="section-title"><h3>⚽ Últimos resultados</h3></div>
-  <div id="homeMatches"></div>
 </section>
 
 <section id="clasificacion" class="page">
-  <div class="eyebrow">RANKING OFICIAL</div>
-  <h2>Clasificación</h2>
-  <p class="subtitle">La lucha por el primer puesto.</p>
-  <div class="box table-wrap" id="fullTable"></div>
+  <h1>Clasificación</h1>
+  <p class="subtitle">La tabla se calcula automáticamente con los resultados.</p>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr>
+        <th>Pos.</th><th>Equipo</th><th>PJ</th><th>PG</th>
+        <th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th>
+      </tr></thead>
+      <tbody id="tableStandings"></tbody>
+    </table>
+  </div>
 </section>
 
 <section id="partidos" class="page">
-  <div class="eyebrow">CALENDARIO OFICIAL</div>
-  <h2>Partidos y resultados</h2>
-  <p class="subtitle">Todos los encuentros de la competición.</p>
-  <div id="allMatches"></div>
+  <h1>Partidos</h1>
+  <div class="card">
+    <label for="roundFilter">Filtrar por jornada</label>
+    <select id="roundFilter">
+      <option value="all">Todas las jornadas</option>
+    </select>
+    <div id="matchesList"></div>
+  </div>
 </section>
 
 <section id="goleadores" class="page">
-  <div class="eyebrow">RANKING INDIVIDUAL</div>
-  <h2>Máximos goleadores</h2>
-  <p class="subtitle">Los jugadores más decisivos de la liga.</p>
-  <div class="box" id="scorerTable"></div>
+  <h1>Máximos goleadores</h1>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Pos.</th><th>Jugador</th><th>Equipo</th><th>Goles</th></tr></thead>
+      <tbody id="scorersList"></tbody>
+    </table>
+  </div>
 </section>
 
 <section id="equipos" class="page">
-  <div class="eyebrow">LOS PARTICIPANTES</div>
-  <h2>Equipos</h2>
-  <p class="subtitle">Conoce a los equipos de nuestra competición.</p>
-  <div id="teamList"></div>
+  <h1>Equipos</h1>
+  <div class="card">
+    <div id="teamsList"></div>
+  </div>
 </section>
 
 <section id="admin" class="page">
-  <div class="eyebrow">PANEL DE CONTROL</div>
-  <h2>Gestionar liga</h2>
-  <p class="subtitle">Añade equipos, partidos y resultados.</p>
+  <h1>Administración</h1>
+  <p class="subtitle">Acceso reservado a los administradores de la liga.</p>
 
-  <div id="adminContent" class="hidden">
-    <div class="box">
-      <h3>Nombre de la competición</h3>
-      <label>Nombre de la liga</label>
-      <input id="newLeagueName" placeholder="Nombre de vuestra liga">
-      <button class="action" onclick="saveLeagueName()">Guardar nombre</button>
-    </div>
-
-    <div class="box" style="margin-top:15px">
-      <h3>➕ Añadir equipo</h3>
-      <label>Nombre del equipo</label>
-      <input id="teamName" placeholder="Nombre del equipo">
-      <button class="action" onclick="addTeam()">Añadir equipo</button>
-    </div>
-
-    <div class="box" style="margin-top:15px">
-      <h3>➕ Añadir partido</h3>
-      <form id="matchForm">
-        <label>Fecha del partido</label>
-        <input type="date" id="matchDate" required>
-        <div class="form-grid">
-          <div>
-            <label>Equipo local</label>
-            <select id="homeTeam" required></select>
-          </div>
-          <div>
-            <label>Equipo visitante</label>
-            <select id="awayTeam" required></select>
-          </div>
-          <div>
-            <label>Goles equipo local</label>
-            <input type="number" id="homeGoals" min="0" placeholder="Vacío si no se ha jugado">
-          </div>
-          <div>
-            <label>Goles equipo visitante</label>
-            <input type="number" id="awayGoals" min="0" placeholder="Vacío si no se ha jugado">
-          </div>
-        </div>
-        <label>Goleadores del equipo local (separa los nombres con comas, repite el nombre si marca varias veces)</label>
-        <input id="homeScorers" placeholder="Ejemplo: Jaime, Nico, Jaime">
-        <label>Goleadores del equipo visitante</label>
-        <input id="awayScorers" placeholder="Ejemplo: Pablo, Marcos">
-        <button class="action" type="submit">Guardar partido</button>
-      </form>
-    </div>
-
-    <div class="box" style="margin-top:15px">
-      <h3>Gestionar equipos</h3>
-      <div id="adminTeams"></div>
-    </div>
-
-    <div class="box" style="margin-top:15px">
-      <h3>Gestionar partidos</h3>
-      <div id="adminMatches"></div>
-    </div>
-
-    <div class="box" style="margin-top:15px">
-      <h3>⚠ Zona de mantenimiento</h3>
-      <p class="subtitle">Puedes borrar todos los datos y empezar de nuevo.</p>
-      <button class="danger" onclick="resetLeague()">Restablecer liga</button>
-    </div>
+  <div class="card" id="loginPanel">
+    <h2>Iniciar sesión</h2>
+    <p class="small">Los administradores deben tener una cuenta autorizada.</p>
+    <form id="loginForm">
+      <label>Correo electrónico</label>
+      <input id="email" type="email" required>
+      <label>Contraseña</label>
+      <input id="password" type="password" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="loginMessage" class="small"></p>
   </div>
 
-  <div id="adminLocked" class="box">
-    <h3>Acceso de administración</h3>
-    <p class="subtitle">Activa el modo administrador para gestionar los datos.</p>
-    <button class="action" onclick="toggleAdmin()">Entrar en administración</button>
-    <p style="color:var(--muted);font-size:11px;margin-top:12px">
-      Aviso: este modo es una herramienta local, no una protección de acceso real.
-    </p>
+  <div class="card hidden" id="adminPanel">
+    <h2>Panel de administración</h2>
+    <p id="adminWelcome" class="notice"></p>
+    <button id="logoutBtn" class="danger">Cerrar sesión</button>
+
+    <hr style="border-color:#35443a;margin:22px 0">
+
+    <h2>Añadir equipo</h2>
+    <form id="teamForm">
+      <label>Nombre del equipo</label>
+      <input id="teamName" required placeholder="Nombre del equipo">
+      <button type="submit">Añadir equipo</button>
+    </form>
+
+    <hr style="border-color:#35443a;margin:22px 0">
+
+    <h2>Añadir partido</h2>
+    <form id="matchForm">
+      <div class="form-grid">
+        <div><label>Jornada</label><input id="matchRound" type="number" min="1" max="30" required></div>
+        <div><label>Fecha</label><input id="matchDate" type="date"></div>
+        <div><label>Equipo local</label><select id="homeTeam" required></select></div>
+        <div><label>Equipo visitante</label><select id="awayTeam" required></select></div>
+        <div><label>Goles local</label><input id="homeScore" type="number" min="0" placeholder="Vacío si no se ha jugado"></div>
+        <div><label>Goles visitante</label><input id="awayScore" type="number" min="0" placeholder="Vacío si no se ha jugado"></div>
+      </div>
+      <button type="submit">Guardar partido</button>
+    </form>
+
+    <hr style="border-color:#35443a;margin:22px 0">
+
+    <h2>Añadir goleador</h2>
+    <form id="goalForm">
+      <label>Partido</label>
+      <select id="goalMatch" required></select>
+      <label>Equipo del jugador</label>
+      <select id="goalTeam" required></select>
+      <label>Nombre del jugador</label>
+      <input id="playerName" required>
+      <label>Minuto (opcional)</label>
+      <input id="goalMinute" type="number" min="1" max="120">
+      <button type="submit">Añadir goleador</button>
+    </form>
+
+    <hr style="border-color:#35443a;margin:22px 0">
+
+    <h2>Modificar o eliminar partidos</h2>
+    <div id="adminMatches"></div>
   </div>
 </section>
-
 </main>
 
-<footer>
-  FOOTBALL LEAGUE · TEMPORADA 2026/27<br>
-  Hecho para disfrutar del fútbol.
-</footer>
+<footer>LIGA FÚTBOL · Temporada 2026/27</footer>
 
 <script>
-const KEY = "footballLeague_v1";
+// PEGA AQUÍ LOS DATOS DE TU PROYECTO SUPABASE
+const SUPABASE_URL = "PEGA_AQUI_LA_URL_DEL_PROYECTO";
+const SUPABASE_KEY = "PEGA_AQUI_LA_CLAVE_PUBLICABLE";
 
-function initialData() {
-  return {
-    league:"FOOTBALL LEAGUE",
-    teams:[
-      {id:"t1",name:"Equipo 1"},
-      {id:"t2",name:"Equipo 2"},
-      {id:"t3",name:"Equipo 3"},
-      {id:"t4",name:"Equipo 4"},
-      {id:"t5",name:"Equipo 5"}
-    ],
-    matches:[]
-  };
-}
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function loadData() {
-  try {
-    const saved=localStorage.getItem(KEY);
-    return saved ? JSON.parse(saved) : initialData();
-  } catch(e) {
-    return initialData();
-  }
-}
+let teams = [];
+let matches = [];
+let goals = [];
+let currentUser = null;
+let isAdmin = false;
 
-let data=loadData();
-let adminMode=false;
+const $ = id => document.getElementById(id);
 
-function save() {
-  localStorage.setItem(KEY,JSON.stringify(data));
-  render();
-}
-
-function showPage(id,btn) {
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-  render();
-}
-
-function goPage(id) {
-  const buttons=[...document.querySelectorAll("nav button")];
-  const index=["inicio","clasificacion","partidos","goleadores","equipos","admin"].indexOf(id);
-  showPage(id,buttons[index]);
-}
-
-function toggleAdmin() {
-  adminMode=!adminMode;
-  document.getElementById("adminContent").classList.toggle("hidden",!adminMode);
-  document.getElementById("adminLocked").classList.toggle("hidden",adminMode);
-  render();
-  goPage("admin");
-}
-
-function stats() {
-  return data.teams.map(team=>{
-    const s={...team,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0};
-    data.matches.forEach(m=>{
-      if(m.hg===null || m.ag===null) return;
-      if(m.home!==team.id && m.away!==team.id) return;
-      s.pj++;
-      const isHome=m.home===team.id;
-      const favor=isHome?m.hg:m.ag;
-      const contra=isHome?m.ag:m.hg;
-      s.gf+=favor;s.gc+=contra;
-      if(favor>contra){s.g++;s.pts+=3}
-      else if(favor===contra){s.e++;s.pts++}
-      else{s.p++}
-    });
-    s.dg=s.gf-s.gc;
-    return s;
-  }).sort((a,b)=>b.pts-a.pts || b.dg-a.dg || b.gf-a.gf || a.name.localeCompare(b.name));
-}
-
-function teamName(id) {
-  return data.teams.find(t=>t.id===id)?.name || "Equipo eliminado";
-}
-
-function completed() {
-  return data.matches.filter(m=>m.hg!==null && m.ag!==null);
-}
-
-function scorers() {
-  const list={};
-  completed().forEach(m=>{
-    [...m.hs,...m.as].forEach(name=>{
-      if(!name.trim())return;
-      if(!list[name])list[name]=0;
-      list[name]++;
-    });
-  });
-  return Object.entries(list).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
-}
-
-function tableHTML() {
-  const rows=stats();
-  if(!rows.length)return '<p class="empty">Todavía no hay equipos.</p>';
-  return `<table>
-    <thead><tr>
-      <th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>PTS</th>
-    </tr></thead>
-    <tbody>${rows.map((t,i)=>`
-      <tr>
-        <td class="position">${i+1}</td>
-        <td>🛡️ ${escapeHTML(t.name)}</td>
-        <td>${t.pj}</td><td>${t.g}</td><td>${t.e}</td>
-        <td>${t.p}</td><td>${t.dg>0?"+":""}${t.dg}</td>
-        <td class="points">${t.pts}</td>
-      </tr>`).join("")}</tbody>
-  </table>`;
-}
-
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g,c=>({
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
 }
 
-function matchHTML(m) {
-  const played=m.hg!==null && m.ag!==null;
-  return `<div class="match">
-    <div class="match-date">${m.date || "Fecha pendiente"}</div>
-    <div class="match-score">
-      <span>${escapeHTML(teamName(m.home))}</span>
-      <strong class="score">${played?m.hg+" - "+m.ag:"VS"}</strong>
-      <span>${escapeHTML(teamName(m.away))}</span>
-    </div>
-    <div class="tag">${played?"FINALIZADO":"PENDIENTE"}</div>
-  </div>`;
+function message(id, text, error=false) {
+  $(id).textContent = text;
+  $(id).className = error ? "notice error" : "notice";
 }
 
-function render() {
-  document.getElementById("leagueTitle").textContent=data.league;
-  document.getElementById("totalTeams").textContent=data.teams.length;
-  document.getElementById("totalPlayed").textContent=completed().length;
-  document.getElementById("totalGoals").textContent=completed().reduce((n,m)=>n+m.hg+m.ag,0);
+async function loadData() {
+  const [t,m,g] = await Promise.all([
+    db.from("teams").select("*").order("name"),
+    db.from("matches").select("*").order("round").order("match_date"),
+    db.from("goals").select("*")
+  ]);
 
-  document.getElementById("homeTable").innerHTML=tableHTML();
-  document.getElementById("fullTable").innerHTML=tableHTML();
+  if (t.error || m.error || g.error) {
+    console.error(t.error || m.error || g.error);
+    alert("No se pudieron cargar los datos. Comprueba la conexión.");
+    return;
+  }
 
-  const sorted=[...data.matches].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  document.getElementById("homeMatches").innerHTML=
-    sorted.length?sorted.filter(m=>m.hg!==null).slice(0,3).map(matchHTML).join("") || '<p class="empty">Todavía no hay resultados.</p>':'<p class="empty">Todavía no hay partidos.</p>';
+  teams = t.data || [];
+  matches = m.data || [];
+  goals = g.data || [];
 
-  document.getElementById("allMatches").innerHTML=
-    sorted.length?sorted.map(matchHTML).join(""):'<p class="empty">No hay partidos programados.</p>';
+  renderAll();
+}
 
-  const goals=scorers();
-  document.getElementById("scorerTable").innerHTML=goals.length?
-    goals.map((s,i)=>`<div class="player-row">
-      <span><b class="green">${i+1}.</b> &nbsp;${escapeHTML(s[0])}</span>
-      <b class="green">${s[1]} ⚽</b>
-    </div>`).join(""):'<p class="empty">Todavía no hay goleadores registrados.</p>';
+function teamName(id) {
+  return teams.find(t => t.id === id)?.name || "Equipo";
+}
 
-  document.getElementById("teamList").innerHTML=data.teams.map(t=>{
-    const s=stats().find(x=>x.id===t.id);
-    return `<div class="team-card">
-      <span>🛡️ <b>${escapeHTML(t.name)}</b></span>
-      <span class="green">${s?s.pts:0} puntos</span>
+function renderAll() {
+  $("statTeams").textContent = teams.length;
+  $("statMatches").textContent = matches.length;
+  $("statGoals").textContent = goals.length;
+
+  renderStandings();
+  renderMatches();
+  renderScorers();
+  renderTeams();
+  renderRecent();
+  fillSelects();
+  if (isAdmin) renderAdminMatches();
+}
+
+function renderStandings() {
+  const rows = teams.map(team => {
+    const row = {
+      id:team.id,name:team.name,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0
+    };
+
+    matches.filter(m =>
+      m.home_score !== null && m.away_score !== null
+    ).forEach(m => {
+      if (m.home_team_id !== team.id && m.away_team_id !== team.id) return;
+      row.pj++;
+
+      const home = m.home_team_id === team.id;
+      const gf = home ? m.home_score : m.away_score;
+      const gc = home ? m.away_score : m.home_score;
+
+      row.gf += gf;
+      row.gc += gc;
+
+      if (gf > gc) {row.pg++;row.pts+=3;}
+      else if (gf === gc) {row.pe++;row.pts++;}
+      else row.pp++;
+    });
+
+    row.dg = row.gf-row.gc;
+    return row;
+  });
+
+  rows.sort((a,b) =>
+    b.pts-a.pts || b.dg-a.dg || b.gf-a.gf || a.name.localeCompare(b.name)
+  );
+
+  $("tableStandings").innerHTML = rows.map((r,i)=>`
+    <tr>
+      <td>${i+1}</td><td>${safe(r.name)}</td><td>${r.pj}</td>
+      <td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td>
+      <td>${r.gf}</td><td>${r.gc}</td><td>${r.dg}</td>
+      <td><b>${r.pts}</b></td>
+    </tr>`).join("");
+}
+
+function matchText(m) {
+  const played = m.home_score !== null && m.away_score !== null;
+  return `
+    <div class="match">
+      <div>
+        <div class="small">Jornada ${m.round}${m.match_date ? " · "+safe(m.match_date):""}</div>
+        <b>${safe(teamName(m.home_team_id))}</b>
+        <span class="small"> vs </span>
+        <b>${safe(teamName(m.away_team_id))}</b>
+      </div>
+      <div class="score">${played ? m.home_score+" - "+m.away_score : "Pendiente"}</div>
     </div>`;
-  }).join("") || '<p class="empty">No hay equipos.</p>';
+}
 
-  const options=data.teams.map(t=>`<option value="${t.id}">${escapeHTML(t.name)}</option>`).join("");
-  ["homeTeam","awayTeam"].forEach(id=>{
-    const el=document.getElementById(id);
-    const old=el.value;
-    el.innerHTML=options;
-    if(data.teams.some(t=>t.id===old))el.value=old;
+function renderMatches() {
+  const filter = $("roundFilter").value;
+  const rounds = [...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b);
+
+  $("roundFilter").innerHTML =
+    '<option value="all">Todas las jornadas</option>' +
+    rounds.map(r=>`<option value="${r}">Jornada ${r}</option>`).join("");
+
+  $("roundFilter").value = filter;
+
+  const filtered = filter==="all" ? matches : matches.filter(m=>String(m.round)===filter);
+  $("matchesList").innerHTML = filtered.length
+    ? filtered.map(matchText).join("")
+    : "<p class='small'>Todavía no hay partidos.</p>";
+}
+
+function renderRecent() {
+  const played = matches.filter(m=>m.home_score!==null && m.away_score!==null);
+  $("recentMatches").innerHTML = played.length
+    ? played.slice(-5).reverse().map(matchText).join("")
+    : "<p class='small'>Todavía no hay resultados.</p>";
+}
+
+function renderScorers() {
+  const totals = {};
+  goals.forEach(g=>{
+    const key = g.player_name.trim().toLowerCase()+"|"+g.team_id;
+    if (!totals[key]) totals[key]={
+      name:g.player_name,team:g.team_id,count:0
+    };
+    totals[key].count++;
   });
 
-  document.getElementById("adminTeams").innerHTML=data.teams.map(t=>`
-    <div class="player-row">
-      <input style="margin:0;max-width:65%" id="rename-${t.id}" value="${escapeHTML(t.name)}">
-      <button class="secondary" onclick="renameTeam('${t.id}')">Guardar</button>
-      <button class="danger" onclick="deleteTeam('${t.id}')">X</button>
-    </div>`).join("");
+  const list = Object.values(totals).sort((a,b)=>
+    b.count-a.count || a.name.localeCompare(b.name)
+  );
 
-  document.getElementById("adminMatches").innerHTML=data.matches.map(m=>`
-    <div class="player-row">
-      <span>${escapeHTML(teamName(m.home))} - ${escapeHTML(teamName(m.away))}</span>
-      <button class="danger" onclick="deleteMatch('${m.id}')">Eliminar</button>
-    </div>`).join("") || '<p class="empty">No hay partidos.</p>';
-
-  document.getElementById("newLeagueName").value=data.league;
+  $("scorersList").innerHTML = list.map((g,i)=>`
+    <tr><td>${i+1}</td><td>${safe(g.name)}</td>
+    <td>${safe(teamName(g.team))}</td><td><b>${g.count}</b></td></tr>
+  `).join("") || "<tr><td colspan='4'>Todavía no hay goleadores.</td></tr>";
 }
 
-function addTeam() {
-  const input=document.getElementById("teamName");
-  const name=input.value.trim();
-  if(!name)return alert("Escribe un nombre.");
-  if(data.teams.some(t=>t.name.toLowerCase()===name.toLowerCase()))
-    return alert("Ese equipo ya existe.");
-  data.teams.push({id:"t"+Date.now(),name});
-  input.value="";
-  save();
+function renderTeams() {
+  $("teamsList").innerHTML = teams.map(t=>`
+    <div class="match"><b>${safe(t.name)}</b></div>
+  `).join("") || "<p>No hay equipos todavía.</p>";
 }
 
-function renameTeam(id) {
-  const name=document.getElementById("rename-"+id).value.trim();
-  if(!name)return alert("Escribe un nombre.");
-  const team=data.teams.find(t=>t.id===id);
-  if(team){team.name=name;save();}
+function fillSelects() {
+  const options = teams.map(t=>
+    `<option value="${t.id}">${safe(t.name)}</option>`
+  ).join("");
+
+  ["homeTeam","awayTeam","goalTeam"].forEach(id=>{
+    const old = $(id).value;
+    $(id).innerHTML = options;
+    if (teams.some(t=>t.id===old)) $(id).value=old;
+  });
+
+  const oldMatch = $("goalMatch").value;
+  $("goalMatch").innerHTML = matches.map(m=>
+    `<option value="${m.id}">J${m.round}: ${safe(teamName(m.home_team_id))} - ${safe(teamName(m.away_team_id))}</option>`
+  ).join("");
+
+  if (matches.some(m=>m.id===oldMatch)) $("goalMatch").value=oldMatch;
 }
 
-function deleteTeam(id) {
-  if(!confirm("¿Eliminar este equipo y sus partidos?"))return;
-  data.teams=data.teams.filter(t=>t.id!==id);
-  data.matches=data.matches.filter(m=>m.home!==id && m.away!==id);
-  save();
+function renderAdminMatches() {
+  $("adminMatches").innerHTML = matches.map(m=>`
+    <div class="card">
+      <b>Jornada ${m.round}: ${safe(teamName(m.home_team_id))} - ${safe(teamName(m.away_team_id))}</b>
+      <div class="form-grid">
+        <div><label>Goles local</label>
+          <input type="number" min="0" id="hs-${m.id}" value="${m.home_score ?? ""}">
+        </div>
+        <div><label>Goles visitante</label>
+          <input type="number" min="0" id="as-${m.id}" value="${m.away_score ?? ""}">
+        </div>
+      </div>
+      <button onclick="updateMatch('${m.id}')">Guardar resultado</button>
+      <button class="danger" onclick="deleteMatch('${m.id}')">Eliminar partido</button>
+    </div>
+  `).join("") || "<p>No hay partidos todavía.</p>";
 }
 
-function deleteMatch(id) {
-  if(!confirm("¿Eliminar este partido?"))return;
-  data.matches=data.matches.filter(m=>m.id!==id);
-  save();
+async function updateMatch(id) {
+  if (!isAdmin) return;
+  const home = $("hs-"+id).value;
+  const away = $("as-"+id).value;
+
+  if (home==="" || away==="") {
+    alert("Introduce los dos resultados.");
+    return;
+  }
+
+  const {error} = await db.from("matches").update({
+    home_score:Number(home),away_score:Number(away)
+  }).eq("id",id);
+
+  if (error) return alert(error.message);
+  await loadData();
+  alert("Resultado guardado.");
 }
 
-function saveLeagueName() {
-  const name=document.getElementById("newLeagueName").value.trim();
-  if(!name)return alert("Escribe el nombre de la liga.");
-  data.league=name;
-  save();
+async function deleteMatch(id) {
+  if (!isAdmin || !confirm("¿Quieres eliminar este partido y sus goleadores?")) return;
+  const {error} = await db.from("matches").delete().eq("id",id);
+  if (error) return alert(error.message);
+  await loadData();
 }
 
-document.getElementById("matchForm").addEventListener("submit",e=>{
+async function checkUser(user) {
+  currentUser = user;
+  isAdmin = false;
+
+  if (user) {
+    const {data,error} = await db.from("profiles")
+      .select("role").eq("id",user.id).maybeSingle();
+
+    if (error) console.error(error);
+    isAdmin = data?.role === "admin";
+  }
+
+  $("loginPanel").classList.toggle("hidden",!!isAdmin);
+  $("adminPanel").classList.toggle("hidden",!isAdmin);
+
+  if (isAdmin) {
+    $("adminWelcome").textContent="Sesión iniciada: "+user.email;
+  } else if (user) {
+    $("loginPanel").classList.remove("hidden");
+    $("loginMessage").textContent="Tu cuenta todavía no tiene permisos de administrador.";
+  }
+
+  renderAll();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const home=document.getElementById("homeTeam").value;
-  const away=document.getElementById("awayTeam").value;
-  if(!home || !away || home===away)
-    return alert("Selecciona dos equipos diferentes.");
-  const hgText=document.getElementById("homeGoals").value;
-  const agText=document.getElementById("awayGoals").value;
-  if((hgText==="") !== (agText===""))
-    return alert("Introduce los dos resultados o deja ambos vacíos.");
-  const hg=hgText===""?null:Number(hgText);
-  const ag=agText===""?null:Number(agText);
-  if(hg!==null && (!Number.isInteger(hg)||hg<0||!Number.isInteger(ag)||ag<0))
-    return alert("Introduce resultados válidos.");
-  const hs=document.getElementById("homeScorers").value.split(",").map(x=>x.trim()).filter(Boolean);
-  const as=document.getElementById("awayScorers").value.split(",").map(x=>x.trim()).filter(Boolean);
-  if(hg!==null && (hs.length!==hg || as.length!==ag))
-    return alert("El número de goleadores debe coincidir con los goles de cada equipo. Repite nombres si hay dobletes.");
-  data.matches.push({
-    id:"m"+Date.now(),
-    date:document.getElementById("matchDate").value,
-    home,away,hg,ag,hs,as
+  const {data,error} = await db.auth.signInWithPassword({
+    email:$("email").value,
+    password:$("password").value
   });
-  e.target.reset();
-  save();
-  alert("¡Partido guardado!");
+
+  if (error) return message("loginMessage",error.message,true);
+  await checkUser(data.user);
+  if (isAdmin) message("loginMessage","Sesión iniciada correctamente.");
 });
 
-function resetLeague() {
-  if(!confirm("¿Seguro que quieres borrar toda la liga? Esta acción no se puede deshacer."))return;
-  data=initialData();
-  save();
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  await checkUser(null);
+});
+
+$("teamForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if (!isAdmin) return;
+  const {error} = await db.from("teams").insert({
+    name:$("teamName").value.trim()
+  });
+  if (error) return alert(error.message);
+  $("teamName").value="";
+  await loadData();
+  alert("Equipo añadido.");
+});
+
+$("matchForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if (!isAdmin) return;
+
+  const home = $("homeTeam").value;
+  const away = $("awayTeam").value;
+  if (!home || !away || home===away) return alert("Selecciona dos equipos diferentes.");
+
+  const hs = $("homeScore").value;
+  const as = $("awayScore").value;
+  if ((hs==="") !== (as==="")) return alert("Introduce los dos goles o deja ambos vacíos.");
+
+  const {error} = await db.from("matches").insert({
+    round:Number($("matchRound").value),
+    match_date:$("matchDate").value || null,
+    home_team_id:home,
+    away_team_id:away,
+    home_score:hs==="" ? null:Number(hs),
+    away_score:as==="" ? null:Number(as)
+  });
+
+  if (error) return alert(error.message);
+  e.target.reset();
+  await loadData();
+  alert("Partido añadido.");
+});
+
+$("goalForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if (!isAdmin) return;
+
+  const match = matches.find(m=>m.id===$("goalMatch").value);
+  const team = $("goalTeam").value;
+  if (!match) return alert("Selecciona un partido.");
+  if (team!==match.home_team_id && team!==match.away_team_id) {
+    return alert("El equipo del goleador no participa en ese partido.");
+  }
+
+  const {error} = await db.from("goals").insert({
+    match_id:match.id,
+    team_id:team,
+    player_name:$("playerName").value.trim(),
+    minute:$("goalMinute").value ? Number($("goalMinute").value):null
+  });
+
+  if (error) return alert(error.message);
+  $("playerName").value="";
+  $("goalMinute").value="";
+  await loadData();
+  alert("Goleador añadido.");
+});
+
+$("roundFilter").addEventListener("change",renderMatches);
+
+document.querySelectorAll(".navbtn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.page).classList.add("active");
+  });
+});
+
+async function start() {
+  if (SUPABASE_URL.startsWith("PEGA_") || SUPABASE_KEY.startsWith("PEGA_")) {
+    alert("Primero debes introducir la URL y la clave publicable de Supabase en el código.");
+    return;
+  }
+
+  const {data} = await db.auth.getSession();
+  await checkUser(data.session?.user || null);
+  await loadData();
+
+  db.auth.onAuthStateChange((_event,session)=>{
+    checkUser(session?.user || null);
+    loadData();
+  });
 }
 
-render();
+start();
 </script>
 </body>
 </html>
