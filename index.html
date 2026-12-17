@@ -521,7 +521,7 @@ async function checkUser(user) {
 
     if (error) console.error(error);
 
-    isAdmin = data?.role === "admin";
+    isAdmin = data?.role === "administrador";
   }
 
   $("loginPanel").classList.toggle("hidden",!!isAdmin);
