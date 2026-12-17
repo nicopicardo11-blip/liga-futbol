@@ -253,8 +253,8 @@ footer {text-align:center;padding:30px;color:var(--muted)}
 
 <script>
 // PEGA AQUÍ LOS DATOS DE TU PROYECTO SUPABASE
-const SUPABASE_URL = "PEGA_AQUI_LA_URL_DEL_PROYECTO";
-const SUPABASE_KEY = "PEGA_AQUI_LA_CLAVE_PUBLICABLE";
+const SUPABASE_URL = "zsvgrrewfnrkujdmxbck";
+const SUPABASE_KEY = "sb_publishable_vMHpXTPlRXB8kMQzI5wfOA_Bb3qRgzx";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -600,7 +600,7 @@ document.querySelectorAll(".navbtn").forEach(btn=>{
 });
 
 async function start() {
-  if (SUPABASE_URL.startsWith("zsvgrrewfnrkujdmxbck") || SUPABASE_KEY.startsWith("sb_publishable_vMHpXTPlRXB8kMQzI5wfOA_Bb3qRgzx")) {
+  if (SUPABASE_URL.startsWith("PEGA_") || SUPABASE_KEY.startsWith("PEGA_")) {
     alert("Primero debes introducir la URL y la clave publicable de Supabase en el código.");
     return;
   }
